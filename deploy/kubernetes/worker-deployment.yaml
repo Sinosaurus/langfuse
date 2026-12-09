@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: langfuse-worker
+  namespace: langfuse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: langfuse-worker
+  template:
+    metadata:
+      labels:
+        app: langfuse-worker
+    spec:
+      containers:
+        - name: worker
+          image: registry.example.internal/langfuse/langfuse:CHANGE_TAG
+          imagePullPolicy: IfNotPresent
+          command: ["node", "worker/dist/index.js"]
+          ports:
+            - name: health
+              containerPort: 3030
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: langfuse-secrets
+                  key: database-url
+            - name: DIRECT_URL
+              valueFrom:
+                secretKeyRef:
+                  name: langfuse-secrets
+                  key: direct-url
+            - name: NEXTAUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: langfuse-secrets
+                  key: nextauth-secret
+            - name: SALT
+              valueFrom:
+                secretKeyRef:
+                  name: langfuse-secrets
+                  key: salt
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: langfuse-secrets
+                  key: redis-url
+            - name: REDIS_HOST
+              value: "redis.example.internal"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_AUTH
+              value: "CHANGE_ME"
+            - name: REDIS_CLUSTER_ENABLED
+              value: "false"
+            - name: TELEMETRY_ENABLED
+              value: "false"
