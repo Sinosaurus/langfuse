@@ -12,38 +12,31 @@ export function AutoLocaleText() {
     const apply = () => {
       if (typeof document === "undefined") return;
 
-      const translateNode = (node: Node) => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          if (!originals.current.has(node)) {
-            originals.current.set(node, node.textContent ?? "");
-          }
-          const original = originals.current.get(node) ?? "";
-          const exact = original.trim();
-          if (!exact) return;
+      const translateTextNode = (node: Node) => {
+        if (node.nodeType !== Node.TEXT_NODE) return;
+        if (!originals.current.has(node)) originals.current.set(node, node.textContent ?? "");
 
-          if (locale === "zh-CN") {
-            const zh = findTranslation(exact, "zh-CN");
-            if (zh) node.textContent = original.replace(exact, zh);
-          } else {
-            const en = findTranslation(exact, "en");
-            if (en) node.textContent = original.replace(exact, en);
-          }
-        }
+        const original = originals.current.get(node) ?? "";
+        const exact = original.trim();
+        if (!exact) return;
+
+        const translated = findTranslation(exact, locale);
+        const next = translated ? original.replace(exact, translated) : original;
+        if (node.textContent !== next) node.textContent = next;
       };
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node: Node | null;
       while ((node = walker.nextNode())) {
         if (node.parentElement && SKIP_TAGS.has(node.parentElement.tagName)) continue;
-        translateNode(node);
+        translateTextNode(node);
       }
 
-      document.querySelectorAll<HTMLElement>("button, a, label, input, textarea, [title], [aria-label], [placeholder]").forEach((element) => {
-        const attrNames = ["title", "aria-label", "placeholder"] as const;
-        attrNames.forEach((attr) => {
+      document.querySelectorAll<HTMLElement>("[title], [aria-label], [placeholder]").forEach((element) => {
+        (["title", "aria-label", "placeholder"] as const).forEach((attr) => {
           const value = element.getAttribute(attr);
           if (!value) return;
-          const translated = locale === "zh-CN" ? findTranslation(value, "zh-CN") : findTranslation(value, "en");
+          const translated = findTranslation(value, locale);
           if (translated) element.setAttribute(attr, translated);
         });
       });
@@ -59,19 +52,16 @@ export function AutoLocaleText() {
 }
 
 function findTranslation(value: string, locale: Locale): string | undefined {
+  const source = locales.en as unknown as Record<string, string>;
   const target = locales[locale] as unknown as Record<string, string>;
 
-  if (target[value] !== undefined) return target[value];
-
-  const sourceLocale: Locale = locale === "zh-CN" ? "en" : "zh-CN";
-  const source = locales[sourceLocale] as unknown as Record<string, string>;
-  for (const [key, text] of Object.entries(source)) {
-    if (text === value) return target[key];
-  }
-
-  if (locale === "zh-CN") {
-    for (const [english, zh] of Object.entries(target)) {
-      if (english === value) return zh;
+  if (locale === "en") {
+    for (const [key, zh] of Object.entries(locales["zh-CN"] as unknown as Record<string, string>)) {
+      if (zh === value) return source[key];
+    }
+  } else {
+    for (const [key, en] of Object.entries(source)) {
+      if (en === value) return target[key];
     }
   }
 
