@@ -21,6 +21,7 @@ import { VersionUpdateBanner } from "@/src/features/version-update/VersionUpdate
 import { useVersionUpdatePrompt } from "@/src/features/version-update/useVersionUpdatePrompt";
 import { AppContentWithRightDrawer } from "../right-drawer/AppContentWithRightDrawer";
 import { ThemeToggle } from "@/src/features/theming/ThemeToggle";
+import { LanguageToggle } from "@/src/i18n/LanguageToggle";
 import {
   getAvailableCloudRegionOptions,
   getCloudRegionAuthUrl,
@@ -204,6 +205,12 @@ export function AuthenticatedLayout({
       name: "Theme",
       onClick: () => {},
       content: <ThemeToggle />,
+    },
+    {
+      type: "action" as const,
+      name: "Language",
+      onClick: () => {},
+      content: <LanguageToggle />,
     },
     ...(hasFeaturePreviews
       ? [

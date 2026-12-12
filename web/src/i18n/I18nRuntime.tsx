@@ -4,8 +4,7 @@ import { AutoLocaleText } from "@/src/i18n/AutoLocaleText";
 export function I18nRuntime({ children }: { children: React.ReactNode }) {
   return (
     <I18nProvider>
-      <AutoLocaleText />
-      {children}
+      <AutoLocaleText>{children}</AutoLocaleText>
     </I18nProvider>
   );
 }

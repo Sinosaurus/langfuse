@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { useLangfuseCloudRegion } from "@/src/features/organizations/hooks";
 import { env } from "@/src/env.mjs";
 import type { NavigationItem } from "@/src/components/layouts/utilities/routes";
+import { useTranslation } from "@/src/i18n/useTranslation";
 
 /**
  * Generates metadata for the layout including:
@@ -23,12 +24,15 @@ export function useLayoutMetadata(
   _navigation: NavigationItem[],
 ) {
   const { region } = useLangfuseCloudRegion();
+  const { tText } = useTranslation();
 
   return useMemo(() => {
     const basePath = env.NEXT_PUBLIC_BASE_PATH ?? "";
 
     // Determine page title from active route
-    const title = activePathName ? `${activePathName} | Langfuse` : "Langfuse";
+    const title = activePathName
+      ? `${tText(activePathName)} | Langfuse`
+      : "Langfuse";
 
     // Use dev favicon in DEV region for visual distinction
     // Using SVG for modern browsers with PNG fallback specified in sizes
@@ -42,5 +46,5 @@ export function useLayoutMetadata(
       favicon256Path: `${basePath}/icon256.png`,
       appleTouchIconPath: `${basePath}/apple-touch-icon.png`,
     };
-  }, [activePathName, region]);
+  }, [activePathName, region, tText]);
 }
