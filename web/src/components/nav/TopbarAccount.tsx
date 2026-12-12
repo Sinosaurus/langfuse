@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/src/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/src/features/theming/ThemeToggle";
+import { LanguageToggle } from "@/src/i18n/LanguageToggle";
 import { useV4UpgradeUiFlag } from "@/src/features/v4-migration/useV4UpgradeUiEnabled";
 import { useQueryProjectOrOrganization } from "@/src/features/projects/hooks";
 import { accountSettingsPath } from "@/src/features/settings/accountSettingsPath";
@@ -74,6 +75,9 @@ export const TopbarAccount = ({
             menu so the user can flip themes and keep the menu open. */}
         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
           <ThemeToggle />
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+          <LanguageToggle />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

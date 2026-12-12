@@ -197,7 +197,7 @@ export function SSOButtons({
               <div className="border-border my-6 border-t"></div>
             ) : (
               <div className="text-muted-foreground my-6 text-center text-xs">
-                or {action} with
+                {`or ${action} with`}
               </div>
             )
           ) : null}

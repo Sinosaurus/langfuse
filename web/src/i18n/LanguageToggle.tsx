@@ -1,20 +1,32 @@
-import { useI18n } from "@/src/i18n/I18nProvider";
+import { useTranslation } from "@/src/i18n/useTranslation";
 
+/**
+ * Two-state language switch. It shows the language the user would switch to,
+ * so the control reads the same in the account menu and on the auth pages.
+ */
 export function LanguageToggle() {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, t } = useTranslation();
+  const nextLocale = locale === "zh-CN" ? "en" : "zh-CN";
 
   return (
-    <div className="flex w-full items-center justify-between gap-2">
-      <span>语言 / Language</span>
-      <select
-        aria-label="Language"
-        className="rounded border border-border bg-background px-2 py-1 text-sm"
-        value={locale}
-        onChange={(event) => setLocale(event.target.value as "en" | "zh-CN")}
+    <div className="flex items-center justify-between gap-3">
+      <span>{t("common.language")}</span>
+      <button
+        type="button"
+        aria-label={t(
+          nextLocale === "en"
+            ? "common.switchToEnglish"
+            : "common.switchToChinese",
+        )}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setLocale(nextLocale);
+        }}
+        className="border-border bg-background hover:bg-muted rounded border px-2 py-1 text-sm"
       >
-        <option value="zh-CN">简体中文</option>
-        <option value="en">English</option>
-      </select>
+        {nextLocale === "zh-CN" ? "简体中文" : "English"}
+      </button>
     </div>
   );
 }
