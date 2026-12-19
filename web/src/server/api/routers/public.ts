@@ -31,8 +31,12 @@ export const publicRouter = createTRPCRouter({
         env.LANGFUSE_DISABLE_LEGACY_TRACING_IO_SEARCH !== "true",
     })),
   checkUpdate: publicProcedure.query(async () => {
-    // Skip update check on Langfuse Cloud
-    if (env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) return null;
+    // Skip update check on Langfuse Cloud and in air-gapped deployments.
+    if (
+      env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION ||
+      env.LANGFUSE_OFFLINE_MODE === "true"
+    )
+      return null;
 
     let body;
     try {

@@ -34,6 +34,7 @@ export const TELEMETRY_CRON_JOB_NAME = "telemetry";
  * Langfuse Cloud uses separate telemetry and always returns false.
  */
 export function isSelfHostedTelemetryEnabled() {
+  if (env.LANGFUSE_OFFLINE_MODE === "true") return false;
   if (env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION !== undefined) return false;
   // Plans with the telemetry opt-out entitlement never send telemetry
   if (

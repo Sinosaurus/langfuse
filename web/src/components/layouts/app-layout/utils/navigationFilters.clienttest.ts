@@ -114,7 +114,7 @@ it.each([
   },
 );
 
-it("hides Book a call only when the booking link is NONE", () => {
+it("hides Book a call on self-hosted, and on Cloud only when the booking link is NONE", () => {
   const route = ROUTES.find((route) => route.title === "Book a call")!;
   const context: NavigationFilterContext = {
     routerProjectId: "project-1",
@@ -129,6 +129,13 @@ it("hides Book a call only when the booking link is NONE", () => {
     forceV3Experience: false,
   };
 
+  // Self-hosted deployments do not show the external booking CTA.
+  context.uiCustomization = { visibleModules: [] };
+  expect(applyNavigationFilters([route], context, undefined)).toEqual([]);
+
+  // Cloud keeps the existing behavior: hidden while the link is NONE, visible once configured.
+  context.isLangfuseCloud = true;
+  context.uiCustomization = { visibleModules: [], bookACallHref: "NONE" };
   expect(applyNavigationFilters([route], context, undefined)).toEqual([]);
   context.uiCustomization = { visibleModules: [] };
   expect(applyNavigationFilters([route], context, undefined)).toEqual([route]);

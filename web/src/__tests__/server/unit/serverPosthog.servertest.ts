@@ -57,6 +57,8 @@ describe("ServerPosthog product analytics region gate", () => {
     postHogConstructor.mockClear();
     captureMock.mockClear();
     disableMock.mockClear();
+    vi.stubEnv("LANGFUSE_OFFLINE_MODE", "false");
+    vi.stubEnv("TELEMETRY_ENABLED", undefined);
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://eu.i.posthog.com");
   });
@@ -88,6 +90,18 @@ describe("ServerPosthog product analytics region gate", () => {
 
     expect(postHogConstructor).toHaveBeenCalledTimes(1);
     expect(disableMock).toHaveBeenCalledTimes(1);
+    expect(captureMock).not.toHaveBeenCalled();
+  });
+
+  it("does not construct a client in offline mode even when analytics env and telemetry are set", async () => {
+    vi.stubEnv("NEXT_PUBLIC_LANGFUSE_CLOUD_REGION", undefined);
+    vi.stubEnv("LANGFUSE_OFFLINE_MODE", "true");
+    vi.stubEnv("TELEMETRY_ENABLED", "true");
+
+    const posthog = await loadServerPosthog();
+    posthog.capture(captureArgs);
+
+    expect(postHogConstructor).not.toHaveBeenCalled();
     expect(captureMock).not.toHaveBeenCalled();
   });
 

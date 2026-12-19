@@ -11,13 +11,14 @@ export class ServerPosthog {
 
   constructor() {
     const telemetryEnabled = env.TELEMETRY_ENABLED !== "false";
+    const offline = env.LANGFUSE_OFFLINE_MODE === "true";
 
     const apiKey =
-      env.NEXT_PUBLIC_POSTHOG_KEY ??
-      (telemetryEnabled ? FALLBACK_POSTHOG_KEY : null);
+      (offline ? null : env.NEXT_PUBLIC_POSTHOG_KEY) ??
+      (telemetryEnabled && !offline ? FALLBACK_POSTHOG_KEY : null);
     const host =
-      env.NEXT_PUBLIC_POSTHOG_HOST ??
-      (telemetryEnabled ? FALLBACK_POSTHOG_HOST : null);
+      (offline ? null : env.NEXT_PUBLIC_POSTHOG_HOST) ??
+      (telemetryEnabled && !offline ? FALLBACK_POSTHOG_HOST : null);
 
     if (apiKey && host) {
       this.posthog = new PostHog(apiKey, { host });

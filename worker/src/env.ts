@@ -50,6 +50,9 @@ const EnvSchema = z.object({
   NEXT_PUBLIC_LANGFUSE_CLOUD_REGION: z
     .enum(["US", "EU", "STAGING", "DEV", "HIPAA", "JP", "IN"])
     .optional(),
+  // Air-gapped / intranet deployments: skip telemetry and observability
+  // exporters that would attempt to reach public or local collector hosts.
+  LANGFUSE_OFFLINE_MODE: z.enum(["true", "false"]).optional(),
 
   STRIPE_SECRET_KEY: z.string().optional(),
 

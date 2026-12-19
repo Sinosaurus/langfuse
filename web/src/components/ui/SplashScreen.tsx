@@ -112,6 +112,12 @@ export function SplashScreen({
   children,
 }: SplashScreenProps) {
   const [videoFrameVisible, setVideoFrameVisible] = useState(false);
+  // The onboarding videos are hosted on static.langfuse.com. Self-hosted
+  // deployments, including air-gapped intranet installs, render the page
+  // without requesting third-party media.
+  const videoSource = process.env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION
+    ? videoSrc
+    : undefined;
 
   return (
     <div className="flex w-full justify-center">
@@ -154,12 +160,12 @@ export function SplashScreen({
             ))}
         </div>
 
-        {videoSrc && (
+        {videoSource && (
           <div
             className={videoFrameVisible ? "my-6 w-full max-w-3xl" : "contents"}
           >
             <VideoPlayer
-              videoSrc={videoSrc}
+              videoSrc={videoSource}
               onFrameVisibilityChange={setVideoFrameVisible}
             />
           </div>

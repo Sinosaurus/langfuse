@@ -15,11 +15,15 @@ import { awsEcsDetector } from "@opentelemetry/resource-detector-aws";
 import { containerDetector } from "@opentelemetry/resource-detector-container";
 import { env } from "./env";
 
-dd.init({
-  runtimeMetrics: true,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated
-  plugins: false,
-});
+const offlineMode = env.LANGFUSE_OFFLINE_MODE === "true";
+
+if (!offlineMode) {
+  dd.init({
+    runtimeMetrics: true,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    plugins: false,
+  });
+}
 
 const getUndiciRequestUrl = (origin: string, path: string) => {
   try {
@@ -104,4 +108,6 @@ const sdk = new NodeSDK({
   ],
 });
 
-sdk.start();
+if (!offlineMode) {
+  sdk.start();
+}

@@ -22,7 +22,11 @@ export async function register() {
     }
   }
 
-  if (isNodeRuntime && isInitLoadingEnabled) {
+  if (
+    isNodeRuntime &&
+    isInitLoadingEnabled &&
+    process.env.LANGFUSE_OFFLINE_MODE !== "true"
+  ) {
     console.log("Running init scripts...");
     await import("./observability.config");
   }

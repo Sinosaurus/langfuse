@@ -74,6 +74,9 @@ const filters = {
     ) {
       return null;
     }
+    if (route.id === "book-a-call" && !ctx.isLangfuseCloud) {
+      return null;
+    }
     if (
       route.id === "book-a-call" &&
       ctx.entitlements.includes("self-host-ui-customization") &&

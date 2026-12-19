@@ -50,6 +50,7 @@ yarn-error.log*
 !.env.dev-azure.example
 !.env.dev-redis-cluster.example
 !.env.prod.example
+!.env.intranet.example
 !.env.test.example
 !.env.dev-oci.example
 
