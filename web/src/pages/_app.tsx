@@ -177,23 +177,23 @@ const MyApp: AppType<{ session: Session | null }> = ({
   );
 
   return (
-    <div className={`${fontVariables} contents`}>
-      {/* Replaces Next's default `width=device-width` (next/head dedupes by
+    <I18nRuntime>
+      <div className={`${fontVariables} contents`}>
+        {/* Replaces Next's default `width=device-width` (next/head dedupes by
           name). `maximum-scale=1` stops iOS Safari auto-zooming a focused
           sub-16px field; iOS ignores `user-scalable=no` for user gestures, so
           the engine-level zoom block is `touch-action` on `#__next` and the
           overlay layers — NOT on html/body, which WebKit ignores for page
           pinch (styles/globals.css). `viewport-fit=cover` is what makes
           `env(safe-area-inset-*)` non-zero. */}
-      <Head>
-        <meta
-          name="viewport"
-          content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover"
-        />
-      </Head>
-      <DefaultHead />
-      <LayerProvider>
-        <I18nRuntime>
+        <Head>
+          <meta
+            name="viewport"
+            content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover"
+          />
+        </Head>
+        <DefaultHead />
+        <LayerProvider>
           <QueryParamProvider
             adapter={NextAdapterPagesWithReadyGuard}
             options={{ enableBatching: true }}
@@ -237,9 +237,9 @@ const MyApp: AppType<{ session: Session | null }> = ({
               </PostHogProvider>
             </CommandMenuProvider>
           </QueryParamProvider>
-        </I18nRuntime>
-      </LayerProvider>
-    </div>
+        </LayerProvider>
+      </div>
+    </I18nRuntime>
   );
 };
 

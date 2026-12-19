@@ -36,6 +36,54 @@ const reverseLocales: Record<Locale, Record<string, string>> = {
   "zh-CN": buildReverseLookup(en, zhCN),
 };
 
+/**
+ * Translate the small set of UI strings whose English value contains a
+ * dynamic label (for example an aria-label such as `Sort by Name`). The
+ * embedded label is translated when it exists in the dictionary and left
+ * untouched otherwise (project, prompt, or model names).
+ */
+function translatePattern(locale: Locale, value: string): string | undefined {
+  if (locale !== "zh-CN") return undefined;
+
+  const lookup = reverseLocales[locale];
+  const tr = (text: string) => {
+    const capitalized = text.charAt(0).toUpperCase() + text.slice(1);
+    return lookup[text] ?? lookup[capitalized] ?? text;
+  };
+  let match: RegExpMatchArray | null;
+
+  if ((match = value.match(/^Select only (.+)$/)))
+    return `仅选择 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Sort by (.+)$/)))
+    return `按 ${tr(match[1]!)} 排序`;
+  if ((match = value.match(/^Resize (.+) column$/)))
+    return `调整“${tr(match[1]!)}”列宽`;
+  if ((match = value.match(/^View executions: (.+)$/)))
+    return `查看执行记录：${tr(match[1]!)}`;
+  if ((match = value.match(/^Chart: (.+)$/))) return `图表：${tr(match[1]!)}`;
+  if ((match = value.match(/^Go to project (.+)$/)))
+    return `前往项目 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Refresh models for (.+)$/)))
+    return `刷新 ${tr(match[1]!)} 的模型`;
+  if ((match = value.match(/^Account menu for (.+)$/)))
+    return `${tr(match[1]!)} 的账户菜单`;
+  if ((match = value.match(/^(?:Edit|Rename) (.+)$/)))
+    return `编辑 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Delete (.+)$/))) return `删除 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Add (.+)$/))) return `添加 ${tr(match[1]!)}`;
+  if ((match = value.match(/^New (.+)$/))) return `新建 ${tr(match[1]!)}`;
+  if ((match = value.match(/^View (.+)$/))) return `查看 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Open (.+)$/))) return `打开 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Copy (.+)$/))) return `复制 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Reset (.+)$/))) return `重置 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Remove (.+)$/))) return `移除 ${tr(match[1]!)}`;
+  if ((match = value.match(/^Search (.+)$/)))
+    return `搜索 ${tr(match[1]!).replace(/\be\.g\.\s*/g, "例如 ")}`;
+  if ((match = value.match(/^Select (.+)$/))) return `选择 ${tr(match[1]!)}`;
+
+  return undefined;
+}
+
 export function normalizeLocale(value: string | null | undefined): Locale {
   if (!value) return "zh-CN";
   const normalized = value.toLowerCase().replace("_", "-");
@@ -100,5 +148,5 @@ export function translateValue(
   locale: Locale,
   value: string,
 ): string | undefined {
-  return reverseLocales[locale][value];
+  return reverseLocales[locale][value] ?? translatePattern(locale, value);
 }

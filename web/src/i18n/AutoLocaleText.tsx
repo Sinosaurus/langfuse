@@ -137,19 +137,22 @@ export function AutoLocaleText({ children }: PropsWithChildren) {
       });
     };
 
-    // Batch all mutations into one animation frame. Only the changed nodes are
-    // revisited, so large, frequently updating pages do not re-walk the body.
-    let frame = 0;
+    // Batch all mutations into one task. Only the changed nodes are revisited,
+    // so large, frequently updating pages do not re-walk the body. A timer is
+    // used rather than requestAnimationFrame because background tabs and
+    // throttled webviews do not run animation frames, which would otherwise
+    // leave dynamically rendered text untranslated until the page is focused.
+    let timer: number | undefined;
     let pending: MutationRecord[] = [];
     const flush = () => {
-      frame = 0;
+      timer = undefined;
       const records = pending;
       pending = [];
       records.forEach(translateRecord);
     };
     const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(flush);
+      if (timer !== undefined) return;
+      timer = window.setTimeout(flush, 0);
     };
 
     translateSubtree(document.body);
@@ -167,7 +170,7 @@ export function AutoLocaleText({ children }: PropsWithChildren) {
 
     return () => {
       observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
+      if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [locale, ready]);
 
