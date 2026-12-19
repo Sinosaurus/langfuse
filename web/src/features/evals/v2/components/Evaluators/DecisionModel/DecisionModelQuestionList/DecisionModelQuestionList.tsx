@@ -3,7 +3,6 @@ import {
   DECISION_MODEL_LIMITS,
   DecisionModelQuestionType,
   EvalTargetObject,
-  TopicsTargetObject,
 } from "@langfuse/shared";
 import { Sparkles } from "@langfuse/icons";
 
@@ -71,26 +70,29 @@ const OBSERVATION_QUESTION_EXAMPLES: QuestionExamples = {
   },
 };
 
+const TRANSCRIPT_QUESTION_EXAMPLES: QuestionExamples = {
+  [DecisionModelQuestionType.CHOICE]: {
+    ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.CHOICE],
+    instructions: "Is the last reply in `messages` ready to send?",
+  },
+  [DecisionModelQuestionType.SCORE]: {
+    ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.SCORE],
+    instructions: "How frustrated is the customer in `messages`?",
+  },
+  [DecisionModelQuestionType.NOUL]: {
+    ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.NOUL],
+    instructions: "Does the customer request a refund in `messages`?",
+  },
+};
+
 /** Examples only reference the starter state keys of their test target. */
 export const QUESTION_EXAMPLES: Record<
   EvaluatorTargetObject,
   QuestionExamples
 > = {
   [EvalTargetObject.EVENT]: OBSERVATION_QUESTION_EXAMPLES,
-  [TopicsTargetObject]: {
-    [DecisionModelQuestionType.CHOICE]: {
-      ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.CHOICE],
-      instructions: "Is the last reply in `messages` ready to send?",
-    },
-    [DecisionModelQuestionType.SCORE]: {
-      ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.SCORE],
-      instructions: "How frustrated is the customer in `messages`?",
-    },
-    [DecisionModelQuestionType.NOUL]: {
-      ...OBSERVATION_QUESTION_EXAMPLES[DecisionModelQuestionType.NOUL],
-      instructions: "Does the customer request a refund in `messages`?",
-    },
-  },
+  [EvalTargetObject.TRACE_TRANSCRIPT]: TRANSCRIPT_QUESTION_EXAMPLES,
+  [EvalTargetObject.SESSION_TRANSCRIPT]: TRANSCRIPT_QUESTION_EXAMPLES,
 };
 
 /**
