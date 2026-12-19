@@ -20,6 +20,9 @@
    docker save <构建出的 web/worker 镜像> | gzip > langfuse-images.tar.gz
    ```
 
+   `.env` 中的 `LANGFUSE_OFFLINE_MODE` 会作为 web 镜像的 build arg 传入，
+   用于在构建期收紧 CSP，阻止浏览器加载外部图片/媒体。
+
    把镜像导入内网后，用 `docker-compose.yml` 启动（镜像名/tag 按实际推送结果设置 `LANGFUSE_IMAGE_TAG` 或改 compose 文件）：
 
    ```bash
@@ -136,5 +139,9 @@ AI Gateway 是可选的内部路由层（`docker-compose.yml` 的 `langfuse-ai-g
 ## 5. 本次验证范围
 
 - 合并上游 `8c2cdc7bf`（4.101.0）后重新安装依赖、生成 Prisma client、应用 Postgres/ClickHouse 迁移、构建 shared/ee 并启动 Web 成功；
-- 中文化扩展在合并后仍然生效（部分新上游文案需继续补译）；
-- `LANGFUSE_OFFLINE_MODE=true` 下更新检查/遥测/OTLP 路径的代码路径已加关闭开关；当前本地未提供实际内网模型地址，所以未对 Halo 做真实推理调用。
+- `pnpm --filter web run build` 生产构建通过（包含 Next.js 编译与 OTel ingestion worker 构建）；
+- `pnpm --filter web run typecheck`、`pnpm --filter worker run typecheck`、`pnpm --filter @langfuse/shared run typecheck` 均通过；
+- `ServerPosthog` 单元测试 6 passed；导航过滤 + i18n 客户端测试 19 passed；
+- 合并后重新补译 39 条上游新 UI 文案，字典达到 637 条；中文化 Playwright 验证 42 项通过；
+- `LANGFUSE_OFFLINE_MODE=true` 下 Playwright 验证 10 项通过：`checkUpdate` 返回 null、无公网遥测/统计请求、外部头像请求被 CSP 在浏览器侧拦截、Cloud CTA 隐藏；
+- 当前本地未提供实际内网模型地址，所以未对 Halo 做真实推理调用（`LANGFUSE_AI_*` 的模型配置路径已按上游源码核对）。
